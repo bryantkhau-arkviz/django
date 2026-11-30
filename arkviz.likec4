@@ -1,3 +1,5 @@
+// This file is auto-generated and managed by https://arkviz.io
+
 specification {
 
   element actor {
@@ -98,169 +100,176 @@ specification {
 }
 
 model {
-  projUser = actor 'Web User' {
-    description 'A user accessing web applications built with Django'
+projUser = actor 'End User' {
+    description 'A person using a web application built with the Django framework.'
   }
 
-  projAdmin = actor 'System Administrator' {
-    description 'Manages the application via the Django Admin interface'
+  projDeveloper = actor 'Developer' {
+    description 'A software engineer using Django to build, test, and deploy web applications.'
   }
 
-  projDeveloper = actor 'Software Developer' {
-    description 'Develops and maintains applications using the Django framework'
+  projAdmin = actor 'Site Administrator' {
+    description 'A person managing application content and users via the Django Admin interface.'
   }
 
-  projDjangoFramework = system 'Django' {
+  projDjangoFramework = system 'Django Web Framework' {
     description 'A high-level Python web framework that encourages rapid development and clean, pragmatic design.'
 
-    projWsgiHandler = service 'WSGI/ASGI Handler' {
-      technology 'Python, WSGI, ASGI'
-      description 'Handles incoming web requests and routes them through the middleware and view system'
+    projHttpServer = service 'HTTP Server' {
+      technology 'WSGI/ASGI (Gunicorn, Uvicorn, Daphne)'
+      description 'Handles incoming HTTP requests and routes them to the Django application.'
       metadata {
-        sourceFiles 'django/core/handlers/wsgi.py, django/core/handlers/asgi.py, django/core/handlers/base.py'
+        sourceFiles 'django/core/handlers/wsgi.py, django/core/handlers/asgi.py, django/core/servers/basehttp.py, django/http/request.py, django/http/response.py'
       }
 
-      projMiddleware = component 'Middleware Stack' {
-        description 'Hooks into Djangos request/response processing'
+      projMiddlewareLayer = component 'Middleware Layer' {
+        description 'Hooks into Djangos request/response processing.'
         metadata {
-          sourceFiles 'django/middleware/common.py, django/middleware/csrf.py, django/middleware/security.py'
+          sourceFiles 'django/middleware/common.py, django/middleware/csrf.py, django/middleware/cache.py, django/middleware/security.py'
         }
       }
 
-      projUrlResolver = component 'URL Resolver' {
-        description 'Maps requested URLs to the appropriate view functions'
+      projViewLayer = component 'View Layer' {
+        description 'Encapsulates the logic responsible for processing a user’s request and returning the response.'
         metadata {
-          sourceFiles 'django/urls/resolvers.py, django/urls/base.py'
-        }
-      }
-
-      projViewSystem = component 'View System' {
-        description 'Processes requests and returns HTTP responses'
-        metadata {
-          sourceFiles 'django/views/generic/base.py, django/views/generic/list.py'
+          sourceFiles 'django/views/generic/base.py, django/views/generic/list.py, django/views/generic/detail.py, django/views/generic/edit.py, django/views/generic/dates.py'
         }
       }
 
       projTemplateEngine = component 'Template Engine' {
-        description 'Renders dynamic HTML content using Django or Jinja2 templates'
+        description 'Generates HTML dynamically using Django Template Language or Jinja2.'
         metadata {
-          sourceFiles 'django/template/engine.py, django/template/backends/django.py'
+          sourceFiles 'django/template/engine.py, django/template/backends/django.py, django/template/backends/jinja2.py, django/template/base.py, django/template/defaulttags.py, django/template/defaultfilters.py'
         }
       }
 
-      projMiddleware -> projUrlResolver 'routes request'
-      projUrlResolver -> projViewSystem 'calls view'
-      projViewSystem -> projTemplateEngine 'renders'
-    }
-
-    projOrm = service 'ORM & Database Layer' {
-      technology 'Python, SQL'
-      description 'Provides an abstraction layer for database operations'
-      metadata {
-        sourceFiles 'django/db/models/base.py, django/db/models/query.py, django/db/backends/utils.py'
+      projAuthSystem = component 'Authentication System' {
+        description 'Handles user authentication, sessions, and permissions.'
+        metadata {
+          sourceFiles 'django/contrib/auth/backends.py, django/contrib/auth/middleware.py, django/contrib/auth/models.py, django/contrib/auth/hashers.py'
+        }
       }
-    }
 
-    projAdminInterface = frontend 'Admin Interface' {
-      technology 'Python, HTML, JavaScript'
-      description 'Automatic administrative interface for managing model data'
-      metadata {
-        sourceFiles 'django/contrib/admin/options.py, django/contrib/admin/sites.py'
+      projFormsSystem = component 'Forms System' {
+        description 'Handles HTML form generation, validation, and data cleaning.'
+        metadata {
+          sourceFiles 'django/forms/forms.py, django/forms/fields.py, django/forms/widgets.py, django/forms/models.py'
+        }
       }
+
+      projMiddlewareLayer -> projViewLayer 'passes request to'
+      projViewLayer -> projTemplateEngine 'renders response with'
+      projViewLayer -> projAuthSystem 'authenticates user via'
+      projViewLayer -> projFormsSystem 'validates input with'
     }
 
-    projCacheSystem = cache 'Cache Framework' {
-      technology 'Memcached, Redis, Database'
-      description 'Pluggable caching system for performance optimization'
-      metadata {
-        sourceFiles 'django/core/cache/__init__.py, django/core/cache/backends/base.py'
-      }
-    }
-
-    projTaskSystem = service 'Task System' {
+    projOrm = service 'ORM (Object-Relational Mapper)' {
       technology 'Python'
-      description 'Handles background tasks and asynchronous operations'
+      description 'Maps Python models to database tables and handles query construction.'
+      metadata {
+        sourceFiles 'django/db/models/base.py, django/db/models/query.py, django/db/models/manager.py, django/db/models/options.py, django/db/models/lookups.py, django/db/models/expressions.py'
+      }
+    }
+
+    projAdminInterface = frontend 'Django Admin' {
+      technology 'Django Templates, JavaScript'
+      description 'A built-in, customizable interface for site administrators to manage data.'
+      metadata {
+        sourceFiles 'django/contrib/admin/sites.py, django/contrib/admin/options.py, django/contrib/admin/filters.py, django/contrib/admin/checks.py'
+      }
+    }
+
+    projCacheBackend = cache 'Cache Backend' {
+      technology 'Redis, Memcached, Database, Local Memory'
+      description 'Pluggable caching system to improve performance.'
+      metadata {
+        sourceFiles 'django/core/cache/backends/redis.py, django/core/cache/backends/memcached.py, django/core/cache/backends/db.py'
+      }
+    }
+
+    projTaskQueue = queue 'Task Queue' {
+      technology 'Django Tasks (Asynchronous)'
+      description 'Handles background tasks and asynchronous execution.'
       metadata {
         sourceFiles 'django/tasks/base.py, django/tasks/backends/immediate.py'
       }
     }
 
-    projWsgiHandler -> projOrm 'queries data'
-    projWsgiHandler -> projCacheSystem 'caches responses'
-    projWsgiHandler -> projTaskSystem 'triggers tasks'
-    projAdminInterface -> projWsgiHandler 'uses'
-    projAdminInterface -> projOrm 'manages data'
+    projManagementCli = service 'Management CLI' {
+      technology 'Python (django-admin, manage.py)'
+      description 'Command-line utility for administrative tasks like migrations and shell access.'
+      metadata {
+        sourceFiles 'django/core/management/__init__.py, django/core/management/commands/migrate.py, django/core/management/commands/shell.py, django/core/management/commands/makemigrations.py, django/core/management/commands/makemessages.py'
+      }
+    }
+
+    projHttpServer -> projOrm 'queries data via'
+    projHttpServer -> projCacheBackend 'caches responses in'
+    projHttpServer -> projTaskQueue 'enqueues background jobs to'
+    projAdminInterface -> projHttpServer 'calls'
+    projManagementCli -> projOrm 'manages schema via'
   }
 
   projDatabase = database 'Relational Database' {
     technology 'PostgreSQL, MySQL, SQLite, Oracle'
-    description 'Stores application data'
+    description 'Stores application data, sessions, and framework metadata.'
+    metadata {
+      sourceFiles 'django/db/backends/postgresql/base.py, django/db/backends/oracle/base.py, django/db/backends/base/base.py, django/db/backends/base/schema.py'
+    }
   }
 
   projEmailService = external 'Email Service' {
     technology 'SMTP'
-    description 'External service for sending emails'
+    description 'External service for sending notifications and password resets.'
+    metadata {
+      sourceFiles 'django/core/mail/message.py'
+    }
   }
 
-  projUser -> projDjangoFramework.projWsgiHandler 'accesses app' {
+  projGeoIpProvider = external 'MaxMind GeoIP2' {
+    technology 'MMDB'
+    description 'Provides IP-based geolocation data.'
+    metadata {
+      sourceFiles 'django/contrib/gis/geoip2.py'
+    }
+  }
+
+  projUser -> projDjangoFramework.projHttpServer 'accesses web application' {
     technology 'HTTPS'
   }
-
-  projAdmin -> projDjangoFramework.projAdminInterface 'manages site' {
+  projAdmin -> projDjangoFramework.projAdminInterface 'manages site content' {
     technology 'HTTPS'
   }
-
-  projDeveloper -> projDjangoFramework 'configures and extends'
-
+  projDeveloper -> projDjangoFramework.projManagementCli 'runs migrations and commands' {
+    technology 'Shell'
+  }
   projDjangoFramework.projOrm -> projDatabase 'reads/writes' {
     technology 'SQL'
   }
-
-  projDjangoFramework.projWsgiHandler -> projEmailService 'sends mail' {
+  projDjangoFramework.projHttpServer -> projEmailService 'sends emails via' {
     technology 'SMTP'
   }
-}
-
-deployment {
-  projProdEnv = environment 'Production' {
-    projWebZone = zone 'Web Tier' {
-      projAppServer = node 'Gunicorn/Uvicorn' {
-        instanceOf projDjangoFramework.projWsgiHandler
-      }
-    }
-    projDataZone = zone 'Data Tier' {
-      projDbNode = node 'PostgreSQL Cluster' {
-        instanceOf projDatabase
-      }
-      projRedisNode = node 'Redis Cluster' {
-        instanceOf projDjangoFramework.projCacheSystem
-      }
-    }
+  projDjangoFramework.projHttpServer -> projGeoIpProvider 'looks up location' {
+    technology 'Binary Protocol'
   }
 }
 
 views {
   view projectContext {
-    title 'System Context - Django Framework'
-    description 'High-level overview of the Django framework and its interactions with users and external systems.'
+    title 'System Context - Django Web Framework'
+    description 'The high-level overview of the Django framework, its users, and external dependencies.'
     include *
   }
 
   view projectContainers of projDjangoFramework {
-    title 'Containers - Django Framework'
-    description 'The core internal services and components of the Django framework.'
+    title 'Containers - Django Web Framework'
+    description 'The internal services and data stores that make up the Django framework.'
     include *
   }
 
-  view projectComponents of projDjangoFramework.projWsgiHandler {
-    title 'Components - Request Handling'
-    description 'Internal modules within the WSGI/ASGI handler responsible for processing web requests.'
-    include *
-  }
-
-  deployment view projectDeployment {
-    title 'Deployment - Typical Django Production'
-    description 'Standard deployment architecture for a Django application.'
+  view projectComponents of projDjangoFramework.projHttpServer {
+    title 'Components - HTTP Server'
+    description 'Internal architectural components of the Django request/response handler.'
     include *
   }
 }
